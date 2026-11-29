@@ -13,22 +13,11 @@ import useRouting from '../hooks/useRouting';
 import useKeyboardCameraControls from '../hooks/useKeyboardCameraControls';
 import { LonLat, SphMercProjection } from 'locar';
 import { RoutablePoi, RoutableWay, Signpost, HikarMainProps } from '../../types/hikar';
-import VertexDetector from '../VertexDetector';
 import BoundingBox from '../BoundingBox';
 import * as THREE from 'three';
 
 
-
-
-
-type CameraFeedDimensions = {
-    landWidth: number;
-    landHeight: number;
-}
-
 export default function HikarMain({ longitude, latitude }: HikarMainProps) {
-
-    console.log(`Re-rendering HikarMain at ${longitude} ${latitude}`);
     const addGeoData = useStore((state) => state.addGeoData);
     const addSignpost = useStore((state) => state.addSignpost);
     const setLoadingMsg = useMsgStore((state) => state.setLoadingMsg);
@@ -41,22 +30,21 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
         },
         onDataUpdated: (data: string[]) => {
             isLoadingData.current = false;
-            console.log('onDataUpdated(): status: ', data);
-            console.log('onDataUpdated(): Data was updated. Setting isLoadingData to false to allow new loads');
+    
             setLoadingMsg("Checking for signposts...");
             findSignpostAtLonLat({ longitude, latitude });
         },
         onSignpostFound: (signpost: SignpostWithErrorInfo) => {
-            console.log('onSignpostFound()');
+     
             lastPos.current.latitude = latitude;
             lastPos.current.longitude = longitude;
             setLoadingMsg("");
             if (signpost.signpost !== null) {
-                console.log('Found a signpost');
+                
                 addSignpost(signpost.signpost);
-                printSignpost(signpost.signpost);
+                // printSignpost(signpost.signpost);
             } else if (signpost.reasonForNull) {
-                console.log(`Reason for no signpost: ${signpost.reasonForNull}`);
+               // console.log(`Reason for no signpost: ${signpost.reasonForNull}`);
             }
         }
     });
@@ -73,7 +61,6 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
 
     const { camera, size } = useThree();
     useEffect(() => {
-        console.log(`Running effect to call onPosUpdated, at ${longitude} ${latitude}`);
         onPosUpdated({ longitude, latitude });
     }, [longitude, latitude]);
 
@@ -94,7 +81,6 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
 
     async function onPosUpdated(pos: LonLat) {
         if (!isLoadingData.current) {
-            console.log("Not currently loading data - triggering a load for pos ", pos);
             setLoadingMsg("Downloading data...");
             isLoadingData.current = true;
             const newData = await updateTiler(pos);
@@ -102,7 +88,6 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
             setStatusMsg(`Lat: ${pos.latitude.toFixed(3)} Lon: ${pos.longitude.toFixed(3)} Elev: ${Math.round(elev)}m`);
             camera.position.setY(elev + 2);
             if (newData.length > 0) {
-                console.log(`We got new data from the tiler: ${newData.length} tiles`);
                 setLoadingMsg("Rendering data...");
                 const pois = new Array<Poi>(),
                     ways = new Array<Way>(),
@@ -127,7 +112,7 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
                         (terrain.material as THREE.MeshStandardMaterial).colorWrite = false;
                         terrains.push(terrain);
                     }
-                    console.log(`Processing ${(dataTile.data as FeatureCollection).features.length} features from tile ${tileKey}`);
+                 
                     for (let feature of (dataTile.data as FeatureCollection).features) {
                         feature.properties ??= {};
                         const props = feature.properties;
@@ -215,11 +200,11 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
                 }
                 setLoadingMsg("Updating routing...");
                 updateRoutingNetwork(waysForRouting, poisForRouting);
-                console.log(`Adding ${ways.length} ways, ${pois.length} pois and ${terrains.length} terrains to the geodata`);
+              
                 addGeoData(ways, pois, terrains);
             } else {
                 isLoadingData.current = false;
-                console.log('No new data, unlocking data download and checking for signpost at: ', pos);
+               
                 try {
                     setLoadingMsg('Checking for signposts...');
                     findSignpostAtLonLat(pos);
@@ -228,9 +213,7 @@ export default function HikarMain({ longitude, latitude }: HikarMainProps) {
                     console.error(e);
                 }
             }
-        } else {
-            console.log("Currently loading data - not doing anything for now");
-        }
+        } 
     }
 
     function printSignpost(signpost: Signpost) {

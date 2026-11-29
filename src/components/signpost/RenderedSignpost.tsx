@@ -73,7 +73,7 @@ export default function RenderedSignpost({ signpost }: RenderedSignpostProps) {
                     const arm = signpost.arms[bearing];
                     const scaleFactor = 10 * (arm.destinations.length > 0 ? 1.8 : 2);
                     const routeInfo = getRouteInfo(arm);
-                    console.log(`bearing ${bearing}`)
+                  
                     return (
                         <SignpostArmModel key={`${signpost.jKey}-arm-${bearing}`} rotation={[0, (-bearing - 180) * Math.PI / 180, 0]}
                             onPointerDown={(e: ThreeEvent<THREE.Group>) => {

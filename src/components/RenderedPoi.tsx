@@ -6,6 +6,7 @@ import type { Poi } from '../../types/hikar';
 import Glass from './basicModels/Glass';
 import Cup from './basicModels/Cup';
 import Building from './basicModels/Building';
+import Tree from './basicModels/Tree';
 import Marker from './basicModels/Marker';
 import { GeolocationAnchor } from '@omnidotdev/rdk/geolocation';
 import { Text } from '@react-three/drei';
@@ -14,7 +15,7 @@ export default function RenderedPoi({ poi }: { poi: Poi }) {
 
     const clickHandler = useCallback((e: ThreeEvent<THREE.Mesh | THREE.Group>) => {
         e.stopPropagation();
-        alert(`${poi.properties?.name ? `This is ${poi.properties.name}, which is a ` : "A "} ${poi.properties?.type || "POI of unknown type"}`);
+        alert(`${poi.properties?.name ? `This is ${poi.properties.name}, which is a ` : "A "} ${poi.properties?.type?.replace("_"," ") || "POI of unknown type"}`);
     }, [poi]);
 
     let element = <></>;
@@ -28,6 +29,9 @@ export default function RenderedPoi({ poi }: { poi: Poi }) {
             break;
         case "peak":
             element = <mesh scale={4} onPointerDown={clickHandler}><coneGeometry args={[8, 24]} /><meshStandardMaterial color={0xff00ff} /></mesh>;
+            break;
+        case "tree":
+            element = <Tree scale={4} />;
             break;
         case "shop":
         case "building":
