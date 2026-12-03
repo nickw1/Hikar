@@ -48,7 +48,6 @@ class SignpostManager extends EventEmitter {
             const jKey = `${j.coords[0].toFixed(5)},${j.coords[1].toFixed(5)}`;
 
             if (this.signposts[jKey]) {
-                https://github.com/nickw1/Hikar/blob/main/src/SignpostManager.ts
                 return { signpost: null, reasonForNull: `Same signpost : jKey ${jKey}` }; // existing signpost present 
             } else {
                 if (this.eventHandlers["startProcessing"]) {
