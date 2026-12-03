@@ -39,16 +39,9 @@ class VertexDetector {
     }
 
     findNearestVertex(p: Position, junctionOnly = false) {
-        const vertex: FoundVertex = { coords: [], distance: Number.MAX_VALUE, edges: {}};
-
-        const vertices = junctionOnly ?
-            Object.keys(this.pathFinder.graph.vertices).filter(k => {
-                return Object.keys(this.pathFinder.graph.vertices[k]).length >= 3
-            }) : Object.keys(this.pathFinder.graph.vertices);
-
-        vertices
-            .filter(k => this.pathFinder.graph.compactedCoordinates[k] !== undefined)
-            .forEach(k => {
+        const vertex: FoundVertex = { coords: [], distance: Number.MAX_VALUE, edges: {} };
+        Object.keys(this.pathFinder.graph.vertices).forEach(k => {
+            if ((!junctionOnly || Object.keys(this.pathFinder.graph.vertices[k]).length >= 3) && this.pathFinder.graph.compactedCoordinates[k] !== undefined) {
                 const dist = turfDistance(turfPoint(p), turfPoint(this.pathFinder.graph.sourceCoordinates[k]));
                 if (dist < vertex.distance) {
                     vertex.distance = dist; // distance to vertex
@@ -71,15 +64,17 @@ class VertexDetector {
                                     this.pathFinder.graph.compactedEdges[k][kk]
                                 )
                             };
-                        });
+                        }
+                        );
                 }
-            });
+            }
+        });
         return vertex;
     }
 
     snapToVertex(p: Position, distThreshold: number, junctionOnly = false) {
         const p2 = p.slice(0);
-        const junction  = this.findNearestVertex(p, junctionOnly);
+        const junction = this.findNearestVertex(p, junctionOnly);
         if (junction.distance < distThreshold) {
             p2[0] = junction.coords[0];
             p2[1] = junction.coords[1];
